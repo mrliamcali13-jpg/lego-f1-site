@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>www.buildf1lego.com</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #121622;
+      --muted: #93a0b0;
+      --text: #eef3fb;
+      --accent: #5dd0ff;
+
+      /* Team color palettes */
+      --ferrari-1: #dc0000; /* red */
+      --ferrari-2: #ffe600; /* yellow accent */
+
+      --redbull-1: #00183b; /* navy */
+      --redbull-2: #f00220; /* red */
+      --redbull-3: #ffcc00; /* yellow */
+
+      --mercedes-1: #c0c7cc; /* silver */
+      --mercedes-2: #00a19b; /* teal */
+
+      --mclaren-1: #ff6f00; /* papaya */
+      --mclaren-2: #00c1d4; /* miami blue accent */
+
+      --aston-1: #00665e; /* racing green */
+      --aston-2: #c6ff00; /* neon lime */
+
+      --williams-1: #0033a0; /* deep blue */
+      --williams-2: #62e6ff; /* cyan */
+
+      /* Speed/animation */
+      --radius: 20px;
+      --shadow: 0 10px 35px rgba(0,0,0,.45);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: radial-gradient(1200px 700px at 20% -10%, #13233a 0%, rgba(11,13,18,0) 60%),
+                  radial-gradient(1200px 700px at 90% 0%, #1b2440 0%, rgba(11,13,18,0) 65%),
+                  var(--bg);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+      background: linear-gradient(180deg, rgba(11,13,18,.85), rgba(11,13,18,.55));
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 18px; }
+    .brand {
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .brand h1 { font-size: clamp(20px, 3vw, 32px); margin: 0; letter-spacing: .5px; }
+    .logos { display: flex; gap: 10px; align-items: center; }
+    .logo {
+      width: 48px; height: 48px; border-radius: 10px; overflow: hidden; background: #fff; display: grid; place-items: center; box-shadow: var(--shadow);
+    }
+    .logo img { width: 100%; height: 100%; object-fit: cover; }
+    .logo small { font-weight: 800; color: #111; font-size: 12px; letter-spacing: .5px; }
+
+    .nav {
+      display: grid; grid-template-columns: repeat(6, minmax(140px, 1fr)); gap: 10px; margin-top: 14px;
+    }
+    .chip {
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 999px; padding: 10px 14px; font-size: 14px; text-align: center; cursor: pointer;
+      user-select: none; transition: transform .15s ease, background .2s ease, border-color .2s ease;
+      background: rgba(255,255,255,.04);
+    }
+    .chip:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.25); }
+    .chip[data-team="ferrari"]{ background: linear-gradient(90deg, var(--ferrari-1), var(--ferrari-2)); color: #111; font-weight: 700; }
+    .chip[data-team="redbull"]{ background: linear-gradient(90deg, var(--redbull-1), var(--redbull-2)); }
+    .chip[data-team="mercedes"]{ background: linear-gradient(90deg, var(--mercedes-1), var(--mercedes-2)); color: #111; font-weight: 700; }
+    .chip[data-team="mclaren"]{ background: linear-gradient(90deg, var(--mclaren-1), var(--mclaren-2)); }
+    .chip[data-team="aston"]{ background: linear-gradient(90deg, var(--aston-1), var(--aston-2)); color: #111; font-weight: 700; }
+    .chip[data-team="williams"]{ background: linear-gradient(90deg, var(--williams-1), var(--williams-2)); }
+
+    main .wrap { padding-top: 28px; }
+    .grid {
+      display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+
+    .card {
+      position: relative;
+      border-radius: var(--radius);
+      background: radial-gradient(120% 130% at 100% -10%, rgba(255,255,255,.06), rgba(255,255,255,.02)), var(--card);
+      padding: 18px; box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,.08);
+      overflow: hidden;
+    }
+    .card h2 { margin: 4px 0 10px; font-size: 20px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 12px; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.15);
+      background: rgba(255,255,255,.06);
+    }
+    .swatches { display: flex; gap: 6px; margin-left: 6px; }
+    .swatch { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(255,255,255,.3); }
+
+    .team-flag {
+      position: absolute; inset: -1px -1px auto auto; width: 150px; height: 150px; filter: blur(28px) saturate(120%);
+      opacity: .35; transform: rotate(25deg); pointer-events: none;
+    }
+
+    .meta { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+
+    details { border-top: 1px dashed rgba(255,255,255,.15); margin-top: 10px; padding-top: 10px; }
+    summary { cursor: pointer; font-weight: 700; }
+    ol { margin: 8px 0 0 18px; padding: 0; }
+    .parts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .parts div { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); padding: 10px; border-radius: 12px; }
+    .parts strong { display: block; margin-bottom: 6px; }
+
+    footer { text-align: center; color: var(--muted); padding: 50px 0; }
+
+    /* Team borders using their palettes */
+    .card.ferrari { border-image: linear-gradient(90deg, var(--ferrari-1), var(--ferrari-2)) 1; border-width: 2px; border-style: solid; }
+    .card.redbull { border-image: linear-gradient(90deg, var(--redbull-1), var(--redbull-2), var(--redbull-3)) 1; border-width: 2px; border-style: solid; }
+    .card.mercedes { border-image: linear-gradient(90deg, var(--mercedes-1), var(--mercedes-2)) 1; border-width: 2px; border-style: solid; }
+    .card.mclaren { border-image: linear-gradient(90deg, var(--mclaren-1), var(--mclaren-2)) 1; border-width: 2px; border-style: solid; }
+    .card.aston { border-image: linear-gradient(90deg, var(--aston-1), var(--aston-2)) 1; border-width: 2px; border-style: solid; }
+    .card.williams { border-image: linear-gradient(90deg, var(--williams-1), var(--williams-2)) 1; border-width: 2px; border-style: solid; }
+
+    /* Simple "scroll to team" links */
+    section[id] { scroll-margin-top: 110px; }
+
+    @media (max-width: 780px) {
+      .nav { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <div class="logos">
+          <!-- Placeholder theme logos. Replace the inline SVGs below with real logo images (PNG/SVG) if you have them. -->
+          <div class="logo" title="LEGO (placeholder)">
+            <svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true">
+              <rect width="100" height="100" fill="#e4002b"/>
+              <text x="50" y="64" font-size="58" text-anchor="middle" font-weight="800" fill="#fff" font-family="Arial, Helvetica, sans-serif">LE</text>
+            </svg>
+          </div>
+          <div class="logo" title="Speed Champions (placeholder)">
+            <svg viewBox="0 0 180 100" width="100" height="100" aria-hidden="true">
+              <rect width="180" height="100" fill="#000"/>
+              <text x="90" y="58" font-size="22" text-anchor="middle" font-weight="700" fill="#fff" font-family="Arial, Helvetica, sans-serif">SPEED</text>
+            </svg>
+          </div>
+          <div class="logo" title="F1 (placeholder)">
+            <svg viewBox="0 0 180 100" width="100" height="100" aria-hidden="true">
+              <rect width="180" height="100" fill="#ff1801"/>
+              <text x="90" y="58" font-size="34" text-anchor="middle" font-weight="900" fill="#111" font-family="Arial, Helvetica, sans-serif">F1</text>
+            </svg>
+          </div>
+        </div>
+        <h1>LEGO F1 Tutorial Builds</h1>
+      </div>
+      <nav class="nav" aria-label="Teams">
+        <a class="chip" data-team="ferrari" href="#ferrari">Ferrari</a>
+        <a class="chip" data-team="redbull" href="#redbull">Red Bull</a>
+        <a class="chip" data-team="mercedes" href="#mercedes">Mercedes</a>
+        <a class="chip" data-team="mclaren" href="#mclaren">McLaren</a>
+        <a class="chip" data-team="aston" href="#aston">Aston Martin</a>
+        <a class="chip" data-team="williams" href="#williams">Williams</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <p class="meta">Pick a team to reveal a compact, brick-efficient micro F1 tutorial. Every card shows the color palette, a parts list, and step-by-step build notes. Swap in your own logos or stickers to personalize the nose cone and sidepods.</p>
+
+      <div class="grid">
+        <!-- FERRARI -->
+        <section id="ferrari" class="card ferrari">
+          <img class="team-flag" alt="ferrari glow" src="data:image/svg+xml;utf8,<?xml version='1.0' encoding='UTF-8'?><svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><defs><linearGradient id='g' x1='0' x2='1'><stop stop-color='%23dc0000'/><stop offset='1' stop-color='%23ffe600'/></linearGradient></defs><rect width='300' height='300' fill='url(%23g)'/></svg>">
+          <h2>Ferrari – Micro SF</h2>
+          <span class="badge">Palette <span class="swatches">
+            <span class="swatch" style="background: var(--ferrari-1)"></span>
+            <span class="swatch" style="background: var(--ferrari-2)"></span>
+          </span></span>
+          <p class="meta">Signature bright red with yellow highlights. Low, aggressive nose, compact sidepods.</p>
+
+          <div class="parts">
+            <div>
+              <strong>Core parts</strong>
+              <ul>
+                <li>2× 2×4 plate (red)</li>
+                <li>1× 2×3 plate (red)</li>
+                <li>2× curved slope 2×1 (red)</li>
+                <li>1× cheese slope 1×1 (yellow)</li>
+                <li>4× small wheels + tyres</li>
+              </ul>
+            </div>
+            <div>
+              <strong>Decor</strong>
+              <ul>
+                <li>1× 1×2 grille tile (black)</li>
+                <li>2× tile 1×2 (yellow stripes)</li>
+                <li>Stickers/tiles for numbers</li>
+              </ul>
+            </div>
+          </div>
+
+          <details>
+            <summary>Build steps</summary>
+            <ol>
+              <li>Chassis: stack 2×4 + 2×3 plates for an elongated base.</li>
+              <li>Nose: use a curved 2×1 slope at the front; cheese slope for yellow tip.</li>
+              <li>Sidepods: clip 1×2 tiles on each side; add grille tile for intake detail.</li>
+              <li>Halo: 1×2 jumper behind the nose; attach a 1×1 bar or clip.</li>
+              <li>Wings: rear uses a 1×4 tile; front uses a 1×2 tile on clips.</li>
+              <li>Wheels: attach 2 studs from ends for proper stance.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- RED BULL -->
+        <section id="redbull" class="card redbull">
+          <img class="team-flag" alt="red bull glow" src="data:image/svg+xml;utf8,<?xml version='1.0' encoding='UTF-8'?><svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><defs><linearGradient id='g' x1='0' x2='1'><stop stop-color='%2300183b'/><stop offset='1' stop-color='%23f00220'/></linearGradient></defs><rect width='300' height='300' fill='url(%23g)'/></svg>">
+          <h2>Red Bull – Micro RB</h2>
+          <span class="badge">Palette <span class="swatches">
+            <span class="swatch" style="background: var(--redbull-1)"></span>
+            <span class="swatch" style="background: var(--redbull-2)"></span>
+            <span class="swatch" style="background: var(--redbull-3)"></span>
+          </span></span>
+          <p class="meta">Dark navy with red/yellow accents. High rake look with compact rear wing.</p>
+          <div class="parts">
+            <div>
+              <strong>Core parts</strong>
+              <ul>
+                <li>1× 2×6 plate (dark blue)</li>
+                <li>2× wedge/curved slopes (dark blue)</li>
+                <li>1× 1×2 jumper (dark blue)</li>
+                <li>4× small wheels + tyres</li>
+              </ul>
+            </div>
+            <div>
+              <strong>Decor</strong>
+              <ul>
+                <li>1× tile 1×1 (yellow) for nose tip</li>
+                <li>1× plate 1×2 (red) for side stripe</li>
+                <li>Decal tile for engine cover</li>
+              </ul>
+            </div>
+          </div>
+          <details>
+            <summary>Build steps</summary>
+            <ol>
+              <li>Use 2×6 plate as chassis; jumper at center to offset the halo.</li>
+              <li>Shape the nose with wedge slopes; yellow 1×1 at the very front.</li>
+              <li>Add red 1×2 plate along the side for the energy stripe.</li>
+              <li>Rear wing: 1×3 tile on clips; slope it slightly upward.</li>
+              <li>Fit wheels and tune stance by moving axles 1 stud inward.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- MERCEDES -->
+        <section id="mercedes" class="card mercedes">
+          <img class="team-flag" alt="mercedes glow" src="data:image/svg+xml;utf8,<?xml version='1.0' encoding='UTF-8'?><svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><defs><linearGradient id='g' x1='0' x2='1'><stop stop-color='%23c0c7cc'/><stop offset='1' stop-color='%2300a19b'/></linearGradient></defs><rect width='300' height='300' fill='url(%23g)'/></svg>">
+          <h2>Mercedes – Micro W</h2>
+          <span class="badge">Palette <span class="swatches">
+            <span class="swatch" style="background: var(--mercedes-1)"></span>
+            <span class="swatch" style="background: var(--mercedes-2)"></span>
+          </span></span>
+          <p class="meta">Silver/graphite with teal flashes. Smooth sidepods and sleek rear wing.</p>
+          <div class="parts">
+            <div>
+              <strong>Core parts</strong>
+              <ul>
+                <li>1× 2×6 plate (light bluish gray)</li>
+                <li>2× curved slopes 2×1 (light b. gray)</li>
+                <li>1× 1×2 bracket (black)</li>
+                <li>4× small wheels + tyres</li>
+              </ul>
+            </div>
+            <div>
+              <strong>Decor</strong>
+              <ul>
+                <li>2× tiles 1×1 (teal) for accents</li>
+                <li>1× grille tile (black) for front intake</li>
+              </ul>
+            </div>
+          </div>
+          <details>
+            <summary>Build steps</summary>
+            <ol>
+              <li>Lay the 2×6 plate; bracket under rear for diffuser thickness.</li>
+              <li>Use curved slopes to smooth the engine cover silhouette.</li>
+              <li>Add teal 1×1 tiles along the sidepod edge.</li>
+              <li>Clip a 1×3/1×4 tile as the rear wing, low drag angle.</li>
+              <li>Fit wheels and ensure low ride height.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- McLAREN -->
+        <section id="mclaren" class="card mclaren">
+          <img class="team-flag" alt="mclaren glow" src="data:image/svg+xml;utf8,<?xml version='1.0' encoding='UTF-8'?><svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><defs><linearGradient id='g' x1='0' x2='1'><stop stop-color='%23ff6f00'/><stop offset='1' stop-color='%2300c1d4'/></linearGradient></defs><rect width='300' height='300' fill='url(%23g)'/></svg>">
+          <h2>McLaren – Micro MCL</h2>
+          <span class="badge">Palette <span class="swatches">
+            <span class="swatch" style="background: var(--mclaren-1)"></span>
+            <span class="swatch" style="background: var(--mclaren-2)"></span>
+          </span></span>
+          <p class="meta">Papaya with cool blue accents. Pointed nose and slim rear profile.</p>
+          <div class="parts">
+            <div>
+              <strong>Core parts</strong>
+              <ul>
+                <li>1× 2×6 plate (orange)</li>
+                <li>1× 2×2 slope 45° (orange)</li>
+                <li>2× wedge plates (orange)</li>
+                <li>4× small wheels + tyres</li>
+              </ul>
+            </div>
+            <div>
+              <strong>Decor</strong>
+              <ul>
+                <li>1× tile 1×2 (light blue) for side streak</li>
+                <li>1× tile 1×3 (black) rear wing</li>
+              </ul>
+            </div>
+          </div>
+          <details>
+            <summary>Build steps</summary>
+            <ol>
+              <li>Chassis with 2×6 plate; attach wedge plates for sidepod taper.</li>
+              <li>Use 2×2 slope to form a pointed nose profile.</li>
+              <li>Blue tile as accent on the sidepod shoulder.</li>
+              <li>Clip 1×3 tile as rear wing; slight upward tilt.</li>
+              <li>Install wheels; ensure slight forward rake.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ASTON MARTIN -->
+        <section id="aston" class="card aston">
+          <img class="team-flag" alt="aston glow" src="data:image/svg+xml;utf8,<?xml version='1.0' encoding='UTF-8'?><svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><defs><linearGradient id='g' x1='0' x2='1'><stop stop-color='%2300665e'/><stop offset='1' stop-color='%23c6ff00'/></linearGradient></defs><rect width='300' height='300' fill='url(%23g)'/></svg>">
+          <h2>Aston Martin – Micro AMR</h2>
+          <span class="badge">Palette <span class="swatches">
+            <span class="swatch" style="background: var(--aston-1)"></span>
+            <span class="swatch" style="background: var(--aston-2)"></span>
+          </span></span>
+          <p class="meta">Deep British racing green with neon lime. Smooth nose and tall rear wing.</p>
+          <div class="parts">
+            <div>
+              <strong>Core parts</strong>
+              <ul>
+                <li>1× 2×6 plate (dark green)</li>
+                <li>2× curved slopes 2×1 (dark green)</li>
+                <li>1× 1×2 grill (black)</li>
+                <li>4× small wheels + tyres</li>
+              </ul>
+            </div>
+            <div>
+              <strong>Decor</strong>
+              <ul>
+                <li>2× 1×1 tiles (lime) for highlights</li>
+                <li>1× 1×4 tile (black) for rear wing</li>
+              </ul>
+            </div>
+          </div>
+          <details>
+            <summary>Build steps</summary>
+            <ol>
+              <li>Base 2×6; add curved slopes for smooth engine cover.</li>
+              <li>Front intake with grill tile, lime 1×1 accents nearby.</li>
+              <li>Attach high rear wing; ensure symmetry.</li>
+              <li>Fit wheels; keep ride height even front/rear.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- WILLIAMS -->
+        <section id="williams" class="card williams">
+          <img class="team-flag" alt="williams glow" src="data:image/svg+xml;utf8,<?xml version='1.0' encoding='UTF-8'?><svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><defs><linearGradient id='g' x1='0' x2='1'><stop stop-color='%230033a0'/><stop offset='1' stop-color='%2362e6ff'/></linearGradient></defs><rect width='300' height='300' fill='url(%23g)'/></svg>">
+          <h2>Williams – Micro FW</h2>
+          <span class="badge">Palette <span class="swatches">
+            <span class="swatch" style="background: var(--williams-1)"></span>
+            <span class="swatch" style="background: var(--williams-2)"></span>
+          </span></span>
+          <p class="meta">Bold blues with cyan highlights. Compact packaging with tidy aero.</p>
+          <div class="parts">
+            <div>
+              <strong>Core parts</strong>
+              <ul>
+                <li>1× 2×6 plate (blue)</li>
+                <li>1× 2×2 slope 45° (blue)</li>
+                <li>2× curved slopes 2×1 (blue)</li>
+                <li>4× small wheels + tyres</li>
+              </ul>
+            </div>
+            <div>
+              <strong>Decor</strong>
+              <ul>
+                <li>2× 1×1 tiles (light blue) for accents</li>
+                <li>1× 1×4 tile (black) rear wing</li>
+              </ul>
+            </div>
+          </div>
+          <details>
+            <summary>Build steps</summary>
+            <ol>
+              <li>Build the chassis with 2×6 base; form a gentle nose slope.</li>
+              <li>Blue curved pieces create a rounded sidepod look.</li>
+              <li>Add cyan tiles for streaks along the edges.</li>
+              <li>Rear wing with 1×4 tile; square and level.</li>
+              <li>Install wheels; even stance front/back.</li>
+            </ol>
+          </details>
+        </section>
+      </div>
+
+      <section class="card" style="margin-top:18px">
+        <h2>How to replace placeholder theme logos</h2>
+        <ol>
+          <li>Find your <em>LEGO</em>, <em>Speed Champions</em>, or <em>F1</em> theme logos as <strong>PNG</strong> or <strong>SVG</strong> files.</li>
+          <li>In the header <code>&lt;div class="logos"&gt;</code>, replace each inline <code>&lt;svg&gt;</code> with an <code>&lt;img src="your-logo.png" alt="Theme Logo" /&gt;</code>.</li>
+          <li>Keep images around <strong>48×48px</strong> for best appearance. The rounded corners and shadow are auto-applied.</li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>© 2025 Marcus' LEGO F1 Garage | Built for every team, every fan</p>
+    </div>
+  </footer>
+
+</body>
+</html>
